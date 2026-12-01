@@ -1850,6 +1850,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let challengeMySubmission = null;
     let peerQuizUserAnswers = {};
     let isPeerQuizActive = false;
+    let isSubmittingPeerQuiz = false;
     let challengeRealtimeSub = null;
 
     // Helper : Comparaison robuste de réponse (supporte 'A' <-> 0, 'B' <-> 1, ou lettres directes)
@@ -1914,6 +1915,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }, async (payload) => {
                 const newSession = payload.new;
                 if (!newSession) return;
+
+                const LEGACY_ID = '00000000-0000-0000-0000-000000000001';
+                if (challengeSession && challengeSession.id && challengeSession.id !== LEGACY_ID && newSession.id === LEGACY_ID) {
+                    return;
+                }
+
                 const prevStatus = challengeSession ? challengeSession.status : null;
                 const prevId = challengeSession ? challengeSession.id : null;
                 challengeSession = newSession;
@@ -1926,7 +1933,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     showToast('🚀 L\'enseignant a lancé une nouvelle session de Challenge ! Vous pouvez participer dès maintenant.', 'success');
                 } else if (newSession.status === 'stopped') {
                     showToast('🛑 L\'enseignant a arrêté le Challenge.', 'warning');
-                    if (isPeerQuizActive) {
+                    if (isPeerQuizActive && !isSubmittingPeerQuiz) {
                         // AUTO-SUBMISSION AUTOMATIQUE QUAND L'ENSEIGNANT ARRÊTE
                         submitPeerQuiz(true);
                     }
@@ -2382,6 +2389,7 @@ document.addEventListener('DOMContentLoaded', () => {
             data.forEach(row => {
                 if (Array.isArray(row.questions)) {
                     const authorName = (row.student_email || 'Camarade').split('@')[0];
+                    const authorKey = row.student_id || row.student_email;
                     row.questions.forEach((q, idx) => {
                         let opts = [];
                         if (Array.isArray(q.options)) {
@@ -2395,7 +2403,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         // SÉCURITÉ ABSOLUE : Strictement AUCUN champ 'correct' n'est reçu ni stocké dans le navigateur
                         challengePeerQuestions.push({
-                            id: `${row.student_id}_${idx}`,
+                            id: `${authorKey}_${idx}`,
                             author: authorName,
                             question: q.question,
                             options: opts
@@ -2412,9 +2420,16 @@ document.addEventListener('DOMContentLoaded', () => {
             // Mélanger les questions pour un challenge dynamique
             challengePeerQuestions.sort(() => Math.random() - 0.5);
 
-            // Initialiser les réponses de l'étudiant
-            peerQuizUserAnswers = {};
+            // Initialiser les réponses de l'étudiant (avec restauration éventuelle depuis localStorage)
+            const backupKey = `peer_quiz_backup_${currentUser.id}_${challengeSession?.id || 'default'}`;
+            try {
+                const savedRaw = localStorage.getItem(backupKey);
+                peerQuizUserAnswers = savedRaw ? JSON.parse(savedRaw) : {};
+            } catch (_) {
+                peerQuizUserAnswers = {};
+            }
             isPeerQuizActive = true;
+            isSubmittingPeerQuiz = false;
 
             // Rendu de la modal
             renderPeerQuizQuestions();
@@ -2485,6 +2500,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.selectPeerQuizAnswer = function(questionId, optionKey) {
         peerQuizUserAnswers[questionId] = optionKey;
+        if (currentUser) {
+            try {
+                const backupKey = `peer_quiz_backup_${currentUser.id}_${challengeSession?.id || 'default'}`;
+                localStorage.setItem(backupKey, JSON.stringify(peerQuizUserAnswers));
+            } catch (_) {}
+        }
         updatePeerQuizAnsweredProgress();
         renderPeerQuizQuestions();
     };
@@ -2497,10 +2518,19 @@ document.addEventListener('DOMContentLoaded', () => {
     // Soumission du QCM (manuelle ou automatique quand l'enseignant arrête)
     // NOTATION 100% CÔTÉ SERVEUR POSTGRESQL (SECURITY DEFINER)
     async function submitPeerQuiz(isAuto = false) {
-        if (!currentUser) return;
-        isPeerQuizActive = false;
+        if (!currentUser || isSubmittingPeerQuiz) return;
+        isSubmittingPeerQuiz = true;
 
         const currentSessionId = challengeSession?.id || '00000000-0000-0000-0000-000000000001';
+        const prevBtnHtml = submitPeerQuizBtn ? submitPeerQuizBtn.innerHTML : '';
+        if (submitPeerQuizBtn) {
+            submitPeerQuizBtn.disabled = true;
+            submitPeerQuizBtn.innerHTML = '<span>Validation en cours...</span>';
+        }
+
+        // Supprimer un éventuel ancien bandeau d'erreur inline
+        const oldErrBanner = document.getElementById('peerQuizInlineError');
+        if (oldErrBanner) oldErrBanner.remove();
 
         try {
             // Appel à la fonction RPC sécurisée : le serveur compare avec les clés en base,
@@ -2516,10 +2546,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error("Échec du calcul de la note côté serveur.");
             }
 
+            isPeerQuizActive = false;
+            try {
+                localStorage.removeItem(`peer_quiz_backup_${currentUser.id}_${currentSessionId}`);
+            } catch (_) {}
+
             const correctCount = serverResult.correct_count || 0;
             const total = serverResult.total_questions || challengePeerQuestions.length;
             const score = serverResult.score || 0;
-            const maxScore = serverResult.max_score || score;
+            const maxScore = serverResult.max_score ?? serverResult.max_retained_score ?? score;
             const attemptsCount = serverResult.attempts_count || 1;
 
             // Rafraîchir les données depuis Supabase
@@ -2544,7 +2579,21 @@ document.addEventListener('DOMContentLoaded', () => {
             showToast(`Challenge validé : Note ${score.toFixed(2)} / 20 !`, "success");
         } catch (err) {
             console.error('Erreur lors de la notation serveur du challenge:', err);
-            showToast(`Erreur soumission : ${err.message}`, 'error');
+            const errMsg = err?.message || 'Erreur inconnue lors de la soumission.';
+            showToast(`Erreur soumission : ${errMsg}`, 'error');
+            if (peerQuizBody) {
+                const errBanner = document.createElement('div');
+                errBanner.id = 'peerQuizInlineError';
+                errBanner.className = 'mb-4 p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs';
+                errBanner.textContent = `❌ Erreur lors de l'enregistrement : ${errMsg} — Vos réponses sont conservées, vous pouvez réessayer.`;
+                peerQuizBody.prepend(errBanner);
+            }
+        } finally {
+            isSubmittingPeerQuiz = false;
+            if (submitPeerQuizBtn) {
+                submitPeerQuizBtn.disabled = false;
+                if (prevBtnHtml) submitPeerQuizBtn.innerHTML = prevBtnHtml;
+            }
         }
     }
 
