@@ -280,6 +280,27 @@ window.SUPABASE_CONFIG = {
                             }
                         ]
                     }, null, 2)
+                },
+                {
+                    id: "genai-tp3-react-agent",
+                    title: "TP3 : Agent ReAct Gemini",
+                    course: "GenAI",
+                    maxAttempts: 1,
+                    acceptedTypes: [],
+                    typeLabel: "Atelier Interactif (13 étapes)",
+                    badgeColor: "sky",
+                    icon: "cpu",
+                    isInteractiveLab: true,
+                    labUrl: "./tp3-agent-builder/index.html",
+                    shortDescription: "Construisez étape par étape l'agent ReAct LangGraph du TP3 (Simulation).",
+                    fullDescription: "<div class='text-xs space-y-1.5'>" +
+                        "<div><strong>TP3 : Prompt Engineering de A à Z &amp; Agent ReAct</strong> <span class='px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-semibold'>13 étapes interactives</span></div>" +
+                        "<div>1. Parcourez les <strong>Parties 0 à 8</strong> du notebook (+ l'étape 9 Passerelle LangChain → LangGraph).</div>" +
+                        "<div>2. Toutes les requêtes Gemini et Open-Meteo sont <strong>simulées</strong> (aucune clé API requise).</div>" +
+                        "<div>3. Votre progression et votre score indicatif sont enregistrés automatiquement pour l'enseignant.</div>" +
+                        "</div>",
+                    templateFilename: "tp3_agent_qualite_air.py",
+                    templateContent: "# L'atelier interactif assemble automatiquement votre script complet !"
                 }
             ]
         }
