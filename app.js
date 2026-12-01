@@ -12,9 +12,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 1. CONFIGURATION & CLIENT SUPABASE
     const config = window.SUPABASE_CONFIG || {};
-    const isConfigured = config.URL && config.ANON_KEY && 
-                         !config.URL.includes('VOTRE_PROJECT_ID') && 
-                         !config.ANON_KEY.includes('VOTRE_SUPABASE_ANON_KEY');
+    const isConfigured = config.URL && config.ANON_KEY &&
+        !config.URL.includes('VOTRE_PROJECT_ID') &&
+        !config.ANON_KEY.includes('VOTRE_SUPABASE_ANON_KEY');
 
     const configWarning = document.getElementById('configWarning');
     if (!isConfigured && configWarning) {
@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const userAvatar = document.getElementById('userAvatar');
     const logoutBtn = document.getElementById('logoutBtn');
     const studentGreetingName = document.getElementById('studentGreetingName');
-    
+
     // Sélecteurs Matière & Exercice
     const courseSelect = document.getElementById('courseSelect');
     const assignmentSelect = document.getElementById('assignmentSelect');
@@ -263,7 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
             initChallengeMate();
         } else {
             if (challengeMatePanel) challengeMatePanel.classList.add('hidden');
-            
+
             // Basculer affichage QCM Interactif vs Dépôt classique
             if (assignment.isQuiz) {
                 if (interactiveQuizContainer) interactiveQuizContainer.classList.remove('hidden');
@@ -347,7 +347,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // =========================================================================
     function initQcm(assignment) {
         if (!assignment || !assignment.questions) return;
-        
+
         // Initialiser ou réinitialiser les réponses
         if (!isQcmActive) {
             qcmAnswers = {};
@@ -368,7 +368,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const relatedSubs = mySubmissions.filter(s => s.assignment_name === assignment.title);
         const ovr = myOverrides.find(o => o.assignment_name === assignment.title);
         const maxAttempts = (assignment.maxAttempts || 3) + (ovr ? parseInt(ovr.bonus_attempts, 10) : 0);
-        
+
         if (currentUser && relatedSubs.length < maxAttempts) {
             startQcmTimer();
             if (qcmAlert) hideAlert(qcmAlert);
@@ -409,11 +409,10 @@ document.addEventListener('DOMContentLoaded', () => {
             q.options.forEach(opt => {
                 const isSelected = qcmAnswers[q.id] === opt.key;
                 const optCard = document.createElement('label');
-                optCard.className = `flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
-                    isSelected 
-                        ? 'bg-amber-500/10 border-amber-500/80 shadow-md shadow-amber-500/10 text-white' 
-                        : 'bg-slate-950/60 border-slate-800 hover:border-slate-700 text-slate-300 hover:bg-slate-800/40'
-                }`;
+                optCard.className = `flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${isSelected
+                    ? 'bg-amber-500/10 border-amber-500/80 shadow-md shadow-amber-500/10 text-white'
+                    : 'bg-slate-950/60 border-slate-800 hover:border-slate-700 text-slate-300 hover:bg-slate-800/40'
+                    }`;
 
                 const radioInput = document.createElement('input');
                 radioInput.type = 'radio';
@@ -461,7 +460,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const assignment = getCurrentAssignment();
 
         for (let i = 0; i < total; i++) {
-            const qId = assignment?.questions?.[i]?.id || `Q${i+1}`;
+            const qId = assignment?.questions?.[i]?.id || `Q${i + 1}`;
             const isAnswered = qcmAnswers[qId] !== null && qcmAnswers[qId] !== undefined;
             const isCurrent = i === qcmCurrentIndex;
 
@@ -469,13 +468,12 @@ document.addEventListener('DOMContentLoaded', () => {
             dot.type = 'button';
             dot.textContent = i + 1;
             dot.title = `Question ${i + 1} (${isAnswered ? 'Répondue : ' + qcmAnswers[qId] : 'En attente'})`;
-            dot.className = `w-7 h-7 rounded-lg text-xs font-bold transition-all flex items-center justify-center border ${
-                isCurrent 
-                    ? 'ring-2 ring-amber-400 bg-amber-500 text-slate-950 font-black shadow-lg scale-110 z-10' 
-                    : isAnswered 
-                        ? 'bg-emerald-600/30 text-emerald-300 border-emerald-500/50 hover:bg-emerald-600/50' 
-                        : 'bg-slate-900 text-slate-400 border-slate-700/80 hover:bg-slate-800 hover:text-white'
-            }`;
+            dot.className = `w-7 h-7 rounded-lg text-xs font-bold transition-all flex items-center justify-center border ${isCurrent
+                ? 'ring-2 ring-amber-400 bg-amber-500 text-slate-950 font-black shadow-lg scale-110 z-10'
+                : isAnswered
+                    ? 'bg-emerald-600/30 text-emerald-300 border-emerald-500/50 hover:bg-emerald-600/50'
+                    : 'bg-slate-900 text-slate-400 border-slate-700/80 hover:bg-slate-800 hover:text-white'
+                }`;
 
             dot.addEventListener('click', () => {
                 renderQcmQuestion(i);
@@ -634,7 +632,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Succès
             showToast(`Tentative ${attemptNumber}/${maxAttempts} enregistrée avec succès !`, "success");
             const timeoutNotice = isTimeout ? "<div class='text-amber-300 font-bold mt-1'>⏱️ Temps écoulé : la tentative a été enregistrée à la fin du compte à rebours.</div>" : "";
-            showAlert(qcmAlert, `✅ <strong>QCM Enregistré avec succès !</strong><br/>Tentative <strong>${attemptNumber}/${maxAttempts}</strong> (${answeredCount}/${totalQuestions} questions répondues en ${Math.floor(timeSpent/60)}m ${timeSpent%60}s). Votre copie a été transmise à l'enseignant pour correction.${timeoutNotice}`, "success");
+            showAlert(qcmAlert, `✅ <strong>QCM Enregistré avec succès !</strong><br/>Tentative <strong>${attemptNumber}/${maxAttempts}</strong> (${answeredCount}/${totalQuestions} questions répondues en ${Math.floor(timeSpent / 60)}m ${timeSpent % 60}s). Votre copie a été transmise à l'enseignant pour correction.${timeoutNotice}`, "success");
 
             isQcmActive = false;
             await fetchSubmissions();
@@ -715,8 +713,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!assignment || !assignment.templateContent) return;
 
             const isJson = assignment.acceptedTypes?.includes('.json') || assignment.templateFilename?.endsWith('.json');
-            const blob = new Blob([assignment.templateContent], { 
-                type: isJson ? 'application/json;charset=utf-8' : 'text/csv;charset=utf-8' 
+            const blob = new Blob([assignment.templateContent], {
+                type: isJson ? 'application/json;charset=utf-8' : 'text/csv;charset=utf-8'
             });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -782,7 +780,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         options: { data: { full_name: fullName } }
                     });
                     if (error) throw error;
-                    
+
                     if (data.session) {
                         showAlert(authAlert, "Compte créé avec succès ! Connexion automatique...", "success");
                     } else {
@@ -851,7 +849,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     alert("Le mot de passe doit contenir au moins 6 caractères. Veuillez recommencer la procédure.");
                 }
             }
-            
+
             if (currentUser) {
                 fetchSubmissions();
                 setupRealtimeSubscription();
@@ -876,7 +874,7 @@ document.addEventListener('DOMContentLoaded', () => {
             studentDashboard.classList.remove('hidden');
             authProfilePill.classList.remove('hidden');
             authProfilePill.classList.add('flex');
-            
+
             const displayName = user.user_metadata?.full_name || user.email.split('@')[0];
             userEmailText.textContent = user.email;
             userAvatar.textContent = displayName.charAt(0).toUpperCase();
@@ -896,7 +894,7 @@ document.addEventListener('DOMContentLoaded', () => {
         dropzone.addEventListener('click', (e) => {
             const assignment = getCurrentAssignment();
             const relatedSubs = mySubmissions.filter(s => s.assignment_name === assignment?.title);
-            
+
             const ovr = myOverrides.find(o => o.assignment_name === assignment?.title);
             const bonusAttempts = ovr ? parseInt(ovr.bonus_attempts, 10) : 0;
             const maxAttempts = (assignment?.maxAttempts || 3) + bonusAttempts;
@@ -951,7 +949,7 @@ document.addEventListener('DOMContentLoaded', () => {
         hideAlert(uploadAlert);
         const assignment = getCurrentAssignment();
         const relatedSubs = mySubmissions.filter(s => s.assignment_name === assignment?.title);
-        
+
         const ovr = myOverrides.find(o => o.assignment_name === assignment?.title);
         const bonusAttempts = ovr ? parseInt(ovr.bonus_attempts, 10) : 0;
         const maxAttempts = (assignment?.maxAttempts || 3) + bonusAttempts;
@@ -1029,7 +1027,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const assignment = getCurrentAssignment();
             const relatedSubs = mySubmissions.filter(s => s.assignment_name === assignment.title);
-            
+
             const ovr = myOverrides.find(o => o.assignment_name === assignment.title);
             const bonusAttempts = ovr ? parseInt(ovr.bonus_attempts, 10) : 0;
             const maxAttempts = (assignment.maxAttempts || 3) + bonusAttempts;
@@ -1164,18 +1162,18 @@ document.addEventListener('DOMContentLoaded', () => {
                         config.ASSIGNMENTS?.forEach(a => {
                             if (localDl[a.title]) a.deadline = localDl[a.title];
                         });
-                    } catch(e) {}
+                    } catch (e) { }
                 }
-            } catch(dlErr) {
+            } catch (dlErr) {
                 // Fallback localStorage si table n'existe pas encore
                 try {
                     const localDl = JSON.parse(localStorage.getItem('EDTECH_DEADLINES') || '{}');
                     config.ASSIGNMENTS?.forEach(a => {
                         if (localDl[a.title]) a.deadline = localDl[a.title];
                     });
-                } catch(e) {}
+                } catch (e) { }
             }
-            
+
             enrichAndRenderSubmissions(mySubmissions);
             updateAttemptsAndBestScore();
             updateOverallStats(mySubmissions);
@@ -1220,7 +1218,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Helper sécurisé pour ouvrir/télécharger un fichier via URL signée (si bucket privé)
-    window.openSecureFile = async function(bucket, filePath, fallbackUrl, event) {
+    window.openSecureFile = async function (bucket, filePath, fallbackUrl, event) {
         if (event && event.preventDefault) event.preventDefault();
         try {
             if (supabase && filePath) {
@@ -1637,23 +1635,23 @@ document.addEventListener('DOMContentLoaded', () => {
     let latexSelectedFile = null;
     let latexCurrentRecord = null;
 
-    const latexDropzone        = document.getElementById('latexDropzone');
-    const latexFileInput       = document.getElementById('latexFileInput');
-    const latexDropzoneEmpty   = document.getElementById('latexDropzoneEmpty');
+    const latexDropzone = document.getElementById('latexDropzone');
+    const latexFileInput = document.getElementById('latexFileInput');
+    const latexDropzoneEmpty = document.getElementById('latexDropzoneEmpty');
     const latexDropzonePreview = document.getElementById('latexDropzonePreview');
     const latexPreviewFileName = document.getElementById('latexPreviewFileName');
     const latexPreviewFileSize = document.getElementById('latexPreviewFileSize');
-    const latexRemoveFileBtn   = document.getElementById('latexRemoveFileBtn');
-    const latexSubmitBtn       = document.getElementById('latexSubmitBtn');
-    const latexSubmitText      = document.getElementById('latexSubmitText');
+    const latexRemoveFileBtn = document.getElementById('latexRemoveFileBtn');
+    const latexSubmitBtn = document.getElementById('latexSubmitBtn');
+    const latexSubmitText = document.getElementById('latexSubmitText');
     const latexProgressContainer = document.getElementById('latexProgressContainer');
-    const latexProgressBar     = document.getElementById('latexProgressBar');
+    const latexProgressBar = document.getElementById('latexProgressBar');
     const latexProgressPercent = document.getElementById('latexProgressPercent');
-    const latexProgressLabel   = document.getElementById('latexProgressLabel');
-    const latexAlert           = document.getElementById('latexAlert');
-    const latexExistingReport  = document.getElementById('latexExistingReport');
-    const latexExistingLink    = document.getElementById('latexExistingLink');
-    const latexExistingName    = document.getElementById('latexExistingName');
+    const latexProgressLabel = document.getElementById('latexProgressLabel');
+    const latexAlert = document.getElementById('latexAlert');
+    const latexExistingReport = document.getElementById('latexExistingReport');
+    const latexExistingLink = document.getElementById('latexExistingLink');
+    const latexExistingName = document.getElementById('latexExistingName');
     const latexDeleteExistingBtn = document.getElementById('latexDeleteExistingBtn');
 
     async function fetchLatexReport() {
@@ -1763,8 +1761,8 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 // Supprimer l'ancien si existant
                 if (latexCurrentRecord?.file_path) {
-                    await supabase.storage.from('cnn_reports').remove([latexCurrentRecord.file_path]).catch(() => {});
-                    await supabase.from('cnn_latex_reports').delete().eq('student_id', currentUser.id).catch(() => {});
+                    await supabase.storage.from('cnn_reports').remove([latexCurrentRecord.file_path]).catch(() => { });
+                    await supabase.from('cnn_latex_reports').delete().eq('student_id', currentUser.id).catch(() => { });
                 }
 
                 const sanitized = latexSelectedFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -1822,7 +1820,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hideAlert(latexAlert);
             try {
                 if (latexCurrentRecord.file_path) {
-                    await supabase.storage.from('cnn_reports').remove([latexCurrentRecord.file_path]).catch(() => {});
+                    await supabase.storage.from('cnn_reports').remove([latexCurrentRecord.file_path]).catch(() => { });
                 }
                 const { error } = await supabase.from('cnn_latex_reports').delete().eq('student_id', currentUser.id);
                 if (error) throw error;
@@ -1852,6 +1850,65 @@ document.addEventListener('DOMContentLoaded', () => {
     let isPeerQuizActive = false;
     let isSubmittingPeerQuiz = false;
     let challengeRealtimeSub = null;
+    let challengeScheduleTimer = null;
+
+    function formatCountdownMs(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        if (days > 0) return `${days}j ${hours}h`;
+        if (hours > 0) return `${hours}h ${String(mins).padStart(2, '0')}m`;
+        if (mins > 0) return `${mins}m ${String(secs).padStart(2, '0')}s`;
+        return `${secs}s`;
+    }
+
+    function getChallengeWindowState(session) {
+        if (!session) return { isOpen: false, state: 'inactive', opensAt: null, closesAt: null };
+        const status = session.status || 'inactive';
+        if (status === 'stopped') return { isOpen: false, state: 'stopped', opensAt: null, closesAt: null };
+        if (status !== 'active') return { isOpen: false, state: 'inactive', opensAt: null, closesAt: null };
+
+        const cfg = session.config || {};
+        if (cfg.mode !== 'scheduled') {
+            return { isOpen: true, state: 'live', opensAt: null, closesAt: null };
+        }
+
+        const nowMs = Date.now();
+        const opensAt = cfg.opens_at ? new Date(cfg.opens_at) : null;
+        const closesAt = cfg.closes_at ? new Date(cfg.closes_at) : null;
+
+        if (opensAt && !isNaN(opensAt.getTime()) && nowMs < opensAt.getTime()) {
+            return { isOpen: false, state: 'scheduled_waiting', opensAt, closesAt };
+        }
+        if (closesAt && !isNaN(closesAt.getTime()) && nowMs > closesAt.getTime()) {
+            return { isOpen: false, state: 'scheduled_expired', opensAt, closesAt };
+        }
+        return { isOpen: true, state: 'scheduled_open', opensAt, closesAt };
+    }
+
+    function ensureChallengeScheduleTicker() {
+        if (challengeScheduleTimer) {
+            clearInterval(challengeScheduleTimer);
+            challengeScheduleTimer = null;
+        }
+        const win = getChallengeWindowState(challengeSession);
+        if (win.state === 'scheduled_waiting' || win.state === 'scheduled_open') {
+            challengeScheduleTimer = setInterval(() => {
+                const cur = getChallengeWindowState(challengeSession);
+                updateChallengeSessionUI();
+                if (cur.state === 'scheduled_expired') {
+                    clearInterval(challengeScheduleTimer);
+                    challengeScheduleTimer = null;
+                    if (isPeerQuizActive && !isSubmittingPeerQuiz) {
+                        showToast('⏱️ La période d\'ouverture du Challenge est terminée ! Envoi automatique de vos réponses...', 'warning');
+                        submitPeerQuiz(true);
+                    }
+                }
+            }, 1000);
+        }
+    }
 
     // Helper : Comparaison robuste de réponse (supporte 'A' <-> 0, 'B' <-> 1, ou lettres directes)
     function isPeerQuizAnswerCorrect(userAns, correctAns, options) {
@@ -1928,11 +1985,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Recharger les soumissions pour être à jour avec la nouvelle session
                 await fetchMyChallengeSubmission();
                 updateChallengeSessionUI();
+                ensureChallengeScheduleTicker();
 
-                if (newSession.status === 'active' && (prevStatus !== 'active' || newSession.id !== prevId)) {
-                    showToast('🚀 L\'enseignant a lancé une nouvelle session de Challenge ! Vous pouvez participer dès maintenant.', 'success');
+                const win = getChallengeWindowState(newSession);
+                if (win.state === 'live' && (prevStatus !== 'active' || newSession.id !== prevId)) {
+                    showToast('🚀 L\'enseignant a lancé une nouvelle session Live de Challenge ! Vous pouvez participer dès maintenant.', 'success');
+                } else if (win.state === 'scheduled_open' && (prevStatus !== 'active' || newSession.id !== prevId)) {
+                    showToast('⏱️ L\'enseignant a ouvert temporairement le Challenge ! Vous pouvez participer avant la fermeture.', 'success');
+                } else if (win.state === 'scheduled_waiting' && (prevStatus !== 'active' || newSession.id !== prevId)) {
+                    showToast('⏳ Une nouvelle période d\'ouverture du Challenge a été programmée.', 'info');
                 } else if (newSession.status === 'stopped') {
-                    showToast('🛑 L\'enseignant a arrêté le Challenge.', 'warning');
+                    showToast('🛑 L\'enseignant a arrêté l\'accès au Challenge.', 'warning');
                     if (isPeerQuizActive && !isSubmittingPeerQuiz) {
                         // AUTO-SUBMISSION AUTOMATIQUE QUAND L'ENSEIGNANT ARRÊTE
                         submitPeerQuiz(true);
@@ -1955,27 +2018,37 @@ document.addEventListener('DOMContentLoaded', () => {
             if (error) throw error;
             challengeSession = data || { status: 'inactive' };
             updateChallengeSessionUI();
+            ensureChallengeScheduleTicker();
         } catch (e) {
             console.warn('Erreur récupération session challenge:', e.message);
             challengeSession = { status: 'inactive' };
             updateChallengeSessionUI();
+            ensureChallengeScheduleTicker();
         }
     }
 
     function updateChallengeSessionUI() {
         if (!challengeSession) return;
-        const status = challengeSession.status || 'inactive';
+        const win = getChallengeWindowState(challengeSession);
         const totalAttempts = challengeAllSubmissions.length;
         const currentSessionId = challengeSession.id;
         const hasSubmittedInCurrentSession = challengeAllSubmissions.some(s => s.session_id === currentSessionId);
 
         if (challengeSessionIndicator) {
-            if (status === 'active') {
+            if (win.state === 'live') {
                 challengeSessionIndicator.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5';
-                challengeSessionIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> En direct';
-            } else if (status === 'stopped') {
+                challengeSessionIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> En direct (Live)';
+            } else if (win.state === 'scheduled_open') {
+                const rem = win.closesAt ? formatCountdownMs(win.closesAt.getTime() - Date.now()) : '';
+                challengeSessionIndicator.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 flex items-center gap-1.5';
+                challengeSessionIndicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span> Ouvert (${rem})`;
+            } else if (win.state === 'scheduled_waiting') {
+                const rem = win.opensAt ? formatCountdownMs(win.opensAt.getTime() - Date.now()) : '';
+                challengeSessionIndicator.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1.5';
+                challengeSessionIndicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Ouvre dans ${rem}`;
+            } else if (win.state === 'stopped' || win.state === 'scheduled_expired') {
                 challengeSessionIndicator.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center gap-1.5';
-                challengeSessionIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400"></span> Arrêté';
+                challengeSessionIndicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span> ${win.state === 'scheduled_expired' ? 'Période expirée' : 'Arrêté'}`;
             } else {
                 challengeSessionIndicator.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1.5';
                 challengeSessionIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-500"></span> Inactif';
@@ -1983,13 +2056,25 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (challengeSessionStateLabel) {
-            if (status === 'active') {
-                challengeSessionStateLabel.textContent = totalAttempts > 0 
-                    ? 'Nouvelle session en direct ! Vous pouvez participer pour tenter d\'améliorer votre note retenue.'
-                    : 'Session en direct ! L\'enseignant a lancé le challenge.';
+            if (win.state === 'live') {
+                challengeSessionStateLabel.textContent = totalAttempts > 0
+                    ? 'Session Live en cours ! Vous pouvez participer pour tenter d\'améliorer votre note retenue.'
+                    : 'Session Live en direct ! L\'enseignant a lancé le challenge.';
                 challengeSessionStateLabel.className = 'text-xs text-emerald-400 font-semibold';
-            } else if (status === 'stopped') {
-                challengeSessionStateLabel.textContent = 'Session clôturée par l\'enseignant.';
+            } else if (win.state === 'scheduled_open') {
+                const rem = win.closesAt ? formatCountdownMs(win.closesAt.getTime() - Date.now()) : '';
+                const closeStr = win.closesAt ? win.closesAt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+                challengeSessionStateLabel.textContent = `Ouverture temporaire jusqu'à ${closeStr} (ferme dans ${rem}).`;
+                challengeSessionStateLabel.className = 'text-xs text-cyan-300 font-semibold';
+            } else if (win.state === 'scheduled_waiting') {
+                const openStr = win.opensAt ? win.opensAt.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+                challengeSessionStateLabel.textContent = `Ouverture programmée le ${openStr}. Patientez jusqu'à l'heure d'ouverture.`;
+                challengeSessionStateLabel.className = 'text-xs text-amber-300 font-semibold';
+            } else if (win.state === 'scheduled_expired') {
+                challengeSessionStateLabel.textContent = 'La période d\'ouverture temporaire du challenge est terminée.';
+                challengeSessionStateLabel.className = 'text-xs text-rose-400 font-semibold';
+            } else if (win.state === 'stopped') {
+                challengeSessionStateLabel.textContent = 'Accès clôturé par l\'enseignant.';
                 challengeSessionStateLabel.className = 'text-xs text-rose-400 font-semibold';
             } else {
                 challengeSessionStateLabel.textContent = 'En attente du lancement par l\'enseignant...';
@@ -1999,19 +2084,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Mettre à jour l'intitulé du bouton principal
         if (startChallengeBtnText) {
-            if (status === 'active') {
+            if (win.isOpen) {
+                const tag = win.state === 'scheduled_open' ? 'Ouvert' : 'En direct';
                 if (hasSubmittedInCurrentSession) {
-                    startChallengeBtnText.textContent = '🔄 Retenter le Challenge (En direct • Meilleure note retenue)';
+                    startChallengeBtnText.textContent = `🔄 Retenter le Challenge (${tag} • Meilleure note retenue)`;
                 } else if (totalAttempts > 0) {
-                    startChallengeBtnText.textContent = '🚀 Participer à la nouvelle session (En direct)';
+                    startChallengeBtnText.textContent = `🚀 Participer à la nouvelle session (${tag})`;
                 } else {
-                    startChallengeBtnText.textContent = '🚀 Lance le Challenge ! (En direct)';
+                    startChallengeBtnText.textContent = `🚀 Lancer le Challenge ! (${tag})`;
                 }
-            } else if (status === 'stopped') {
+            } else if (win.state === 'scheduled_waiting') {
+                startChallengeBtnText.textContent = totalAttempts > 0
+                    ? '⏳ En attente d\'ouverture • Voir mes réponses'
+                    : '⏳ Ouverture programmée...';
+            } else if (win.state === 'stopped' || win.state === 'scheduled_expired') {
                 if (totalAttempts > 0) {
-                    startChallengeBtnText.textContent = '🛑 Session terminée • Voir mes réponses';
+                    startChallengeBtnText.textContent = '🛑 Accès fermé • Voir mes réponses';
                 } else {
-                    startChallengeBtnText.textContent = '🛑 Session clôturée par l\'enseignant';
+                    startChallengeBtnText.textContent = win.state === 'scheduled_expired'
+                        ? '⌛ Période d\'ouverture terminée'
+                        : '🛑 Accès clôturé par l\'enseignant';
                 }
             } else {
                 if (totalAttempts > 0) {
@@ -2335,8 +2427,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Bouton Principal : Lance le Challenge
     if (startChallengeQuizBtn) {
         startChallengeQuizBtn.addEventListener('click', async () => {
-            // Si la session est active, permettre TOUJOURS de participer (même s'il y a déjà des soumissions) !
-            if (challengeSession && challengeSession.status === 'active') {
+            const win = getChallengeWindowState(challengeSession);
+
+            // Si la session est ouverte (Live ou dans la période temporaire), permettre de participer !
+            if (win.isOpen) {
                 const currentSessionId = challengeSession.id;
                 const hasSubmittedInCurrentSession = challengeAllSubmissions.some(s => s.session_id === currentSessionId);
                 if (hasSubmittedInCurrentSession) {
@@ -2349,14 +2443,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // Si la session n'est pas active, mais l'étudiant a déjà une soumission, afficher directement la revue
+            // Si la session n'est pas ouverte, mais l'étudiant a déjà une soumission, afficher directement la revue
             if (challengeBestSubmission || challengeLatestSubmission) {
                 openPeerQuizReview(challengeLatestSubmission || challengeBestSubmission);
                 return;
             }
 
-            // Session non active et aucune soumission
-            if (challengeSession?.status === 'stopped') {
+            // Session non ouverte et aucune soumission
+            if (win.state === 'scheduled_waiting') {
+                showToast('⏳ Le challenge ouvrira prochainement selon l\'horaire fixé par l\'enseignant.', 'warning');
+            } else if (win.state === 'scheduled_expired') {
+                showToast('⌛ La période d\'ouverture temporaire du challenge est expirée.', 'warning');
+            } else if (win.state === 'stopped') {
                 showToast('🛑 Le challenge a été arrêté par l\'enseignant.', 'warning');
             } else {
                 showToast('⏳ L\'enseignant n\'a pas encore lancé la session de challenge. Patientez !', 'warning');
@@ -2460,10 +2558,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const optionsHtml = q.options.map(opt => {
                 const isSelected = currentAnswer === opt.key;
                 return `
-                    <label class="peer-quiz-opt flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
-                        isSelected 
-                            ? 'bg-rose-500/20 border-rose-500 text-white font-medium shadow-md shadow-rose-500/10' 
-                            : 'bg-slate-900/60 border-slate-800 hover:border-slate-700 text-slate-300'
+                    <label class="peer-quiz-opt flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${isSelected
+                        ? 'bg-rose-500/20 border-rose-500 text-white font-medium shadow-md shadow-rose-500/10'
+                        : 'bg-slate-900/60 border-slate-800 hover:border-slate-700 text-slate-300'
                     }">
                         <input type="radio" name="opt_${q.id}" value="${opt.key}" ${isSelected ? 'checked' : ''} class="hidden" 
                             onchange="window.selectPeerQuizAnswer('${q.id}', '${opt.key}')">
@@ -2498,13 +2595,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (window.lucide) lucide.createIcons();
     }
 
-    window.selectPeerQuizAnswer = function(questionId, optionKey) {
+    window.selectPeerQuizAnswer = function (questionId, optionKey) {
         peerQuizUserAnswers[questionId] = optionKey;
         if (currentUser) {
             try {
                 const backupKey = `peer_quiz_backup_${currentUser.id}_${challengeSession?.id || 'default'}`;
                 localStorage.setItem(backupKey, JSON.stringify(peerQuizUserAnswers));
-            } catch (_) {}
+            } catch (_) { }
         }
         updatePeerQuizAnsweredProgress();
         renderPeerQuizQuestions();
@@ -2549,7 +2646,7 @@ document.addEventListener('DOMContentLoaded', () => {
             isPeerQuizActive = false;
             try {
                 localStorage.removeItem(`peer_quiz_backup_${currentUser.id}_${currentSessionId}`);
-            } catch (_) {}
+            } catch (_) { }
 
             const correctCount = serverResult.correct_count || 0;
             const total = serverResult.total_questions || challengePeerQuestions.length;
@@ -2566,7 +2663,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 student_email: currentUser.email,
                 session_id: currentSessionId,
                 answers: peerQuizUserAnswers,
-                questions_served: challengePeerQuestions,
+                questions_served: Array.isArray(serverResult.questions_review) && serverResult.questions_review.length > 0
+                    ? serverResult.questions_review
+                    : challengePeerQuestions,
                 score: score,
                 total_questions: total,
                 correct_count: correctCount,
@@ -2574,7 +2673,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 submitted_at: new Date().toISOString()
             };
 
-            // Afficher l'écran de revue (sans divulgation des réponses exactes)
+            // Afficher l'écran de revue pédagogique avec les bonnes réponses et leur texte complet
             openPeerQuizReview(finalReviewData, maxScore, attemptsCount);
             showToast(`Challenge validé : Note ${score.toFixed(2)} / 20 !`, "success");
         } catch (err) {
@@ -2610,19 +2709,45 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function resolvePeerOptionText(options, key) {
+        if (!key || !options) return '';
+        const normKey = String(key).trim().toUpperCase();
+        if (Array.isArray(options)) {
+            for (let i = 0; i < options.length; i++) {
+                const o = options[i];
+                if (typeof o === 'string') {
+                    if (String.fromCharCode(65 + i) === normKey) return o;
+                } else if (o && typeof o === 'object') {
+                    const oKey = String(o.key || String.fromCharCode(65 + i)).trim().toUpperCase();
+                    if (oKey === normKey) return o.text || '';
+                }
+            }
+            if (/^[A-Z]$/.test(normKey)) {
+                const idx = normKey.charCodeAt(0) - 65;
+                if (idx >= 0 && idx < options.length) {
+                    const o = options[idx];
+                    return typeof o === 'string' ? o : (o?.text || '');
+                }
+            }
+        } else if (typeof options === 'object') {
+            return options[normKey] || options[key] || '';
+        }
+        return '';
+    }
+
     function openPeerQuizReview(sub, retainedMaxScore = null, totalAttempts = null) {
         if (!sub) return;
         const questions = sub.questions_served || [];
         const answers = sub.answers || {};
         const score = sub.score !== null ? parseFloat(sub.score).toFixed(2) : '--';
 
-        const maxScore = retainedMaxScore !== null 
+        const maxScore = retainedMaxScore !== null
             ? parseFloat(retainedMaxScore).toFixed(2)
             : (challengeBestSubmission && challengeBestSubmission.score !== null ? parseFloat(challengeBestSubmission.score).toFixed(2) : score);
 
         const attempts = totalAttempts !== null ? totalAttempts : (challengeAllSubmissions?.length || 1);
         const isCurrentBest = parseFloat(score) >= parseFloat(maxScore);
-        const isSessionActive = challengeSession && challengeSession.status === 'active';
+        const isSessionActive = getChallengeWindowState(challengeSession).isOpen;
 
         if (peerQuizBody) peerQuizBody.classList.add('hidden');
         if (peerQuizFooter) peerQuizFooter.classList.add('hidden');
@@ -2649,9 +2774,9 @@ document.addEventListener('DOMContentLoaded', () => {
                                 ${maxScore} <span class="text-lg text-slate-500">/ 20</span>
                             </div>
                             <div class="text-[11px] text-slate-400">
-                                ${isCurrentBest 
-                                    ? '🎉 Cette tentative est votre meilleure note !' 
-                                    : `ℹ️ Note de cette tentative : <strong>${score} / 20</strong> (votre meilleure note de ${maxScore}/20 est conservée)`}
+                                ${isCurrentBest
+                    ? '🎉 Cette tentative est votre meilleure note !'
+                    : `ℹ️ Note de cette tentative : <strong>${score} / 20</strong> (votre meilleure note de ${maxScore}/20 est conservée)`}
                                 • <strong>${attempts} tentative(s) au total</strong>
                             </div>
                         </div>
@@ -2668,40 +2793,66 @@ document.addEventListener('DOMContentLoaded', () => {
                         ` : ''}
                     </div>
 
-                    <!-- Liste détaillée des réponses (SÉCURISÉE : SANS DIVULGATION DES CORRIGÉS) -->
+                    <!-- Liste détaillée des réponses avec correction pédagogique -->
                     <div class="space-y-4">
                         <div class="flex items-center justify-between">
                             <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
                                 <i data-lucide="list-checks" class="w-4 h-4 text-rose-400"></i>
-                                Récapitulatif de vos réponses soumises
+                                Correction détaillée de vos réponses
                             </h4>
-                            <span class="text-[10px] text-slate-500 font-medium lowercase">corrigé masqué (anti-triche)</span>
+                            <span class="text-[10px] text-emerald-400 font-medium">Bonnes réponses affichées pour révision</span>
                         </div>
                         ${questions.map((q, idx) => {
-                            const userAns = answers[q.id];
-                            let userOptText = '';
-                            if (Array.isArray(q.options) && userAns) {
-                                const found = q.options.find(o => o.key === userAns);
-                                if (found) userOptText = ` : ${found.text}`;
-                            }
+                        const userAns = answers[q.id];
+                        const userOptText = resolvePeerOptionText(q.options, userAns);
+                        const correctKey = q.correct ? String(q.correct).trim().toUpperCase() : '';
+                        const correctText = q.correct_text || resolvePeerOptionText(q.options, correctKey);
+                        const hasCorrection = Boolean(correctKey);
+                        const isCorrect = typeof q.is_correct === 'boolean'
+                            ? q.is_correct
+                            : (hasCorrection && userAns ? isPeerQuizAnswerCorrect(userAns, correctKey, q.options) : null);
 
-                            return `
-                                <div class="p-4 rounded-xl border bg-slate-900/60 border-slate-800 space-y-2">
+                        const cardStyle = isCorrect === true
+                            ? 'bg-emerald-950/20 border-emerald-700/50'
+                            : (isCorrect === false ? 'bg-rose-950/20 border-rose-700/50' : 'bg-slate-900/60 border-slate-800');
+
+                        const statusBadge = isCorrect === true
+                            ? '<span class="text-[10px] px-2 py-0.5 rounded-md font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">✅ Correct</span>'
+                            : (isCorrect === false
+                                ? `<span class="text-[10px] px-2 py-0.5 rounded-md font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30">${userAns ? '❌ Incorrect' : '⚪ Non répondue'}</span>`
+                                : `<span class="text-[10px] px-2 py-0.5 rounded-md font-semibold ${userAns ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400'}">${userAns ? `Option ${escapeHtml(userAns)}` : '⚪ Non répondue'}</span>`);
+
+                        return `
+                                <div class="p-4 rounded-xl border ${cardStyle} space-y-2.5">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="text-xs font-bold text-slate-300">Question ${idx + 1}</span>
-                                        <span class="text-[10px] px-2 py-0.5 rounded-md font-semibold ${userAns ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400'}">
-                                            ${userAns ? `Option ${userAns}` : '⚪ Non répondue'}
-                                        </span>
+                                        <span class="text-xs font-bold text-slate-300">Question ${idx + 1}${q.author ? ` <span class="text-[10px] font-normal text-slate-500">• par ${escapeHtml(q.author)}</span>` : ''}</span>
+                                        ${statusBadge}
                                     </div>
-                                    <div class="text-xs text-slate-200 font-medium">
+                                    <div class="text-xs text-slate-100 font-semibold leading-relaxed">
                                         ${escapeHtml(q.question)}
                                     </div>
-                                    <div class="text-[11px] space-y-1 pt-1 text-slate-400">
-                                        <div>Votre choix soumis : <strong class="text-white">${userAns || 'Aucun'}</strong>${escapeHtml(userOptText)}</div>
+                                    <div class="text-[11px] space-y-1.5 pt-1">
+                                        <div class="p-2 rounded-lg bg-slate-950/60 border border-slate-800/80 text-slate-300">
+                                            <span class="text-slate-400">Votre réponse :</span>
+                                            <strong class="${isCorrect === true ? 'text-emerald-300' : (isCorrect === false ? 'text-rose-300' : 'text-white')}">
+                                                ${userAns ? `${escapeHtml(userAns)}${userOptText ? ` — ${escapeHtml(userOptText)}` : ''}` : 'Aucune réponse soumise'}
+                                            </strong>
+                                        </div>
+                                        ${hasCorrection ? `
+                                            <div class="p-2 rounded-lg bg-emerald-950/35 border border-emerald-600/40 text-emerald-200">
+                                                <span class="text-emerald-400 font-semibold">✅ Bonne réponse :</span>
+                                                <strong class="text-emerald-100">${escapeHtml(correctKey)}${correctText ? ` — ${escapeHtml(correctText)}` : ''}</strong>
+                                            </div>
+                                        ` : ''}
+                                        ${q.explanation ? `
+                                            <div class="p-2 rounded-lg bg-sky-950/30 border border-sky-700/30 text-sky-200 text-[11px]">
+                                                <span class="text-sky-400 font-semibold">💡 Explication :</span> ${escapeHtml(q.explanation)}
+                                            </div>
+                                        ` : ''}
                                     </div>
                                 </div>
                             `;
-                        }).join('')}
+                    }).join('')}
                     </div>
 
                     <!-- Bouton Fermer -->
@@ -2748,12 +2899,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // 11. UTILITAIRES
     function showAlert(el, msg, type) {
         if (!el) return;
-        el.className = `p-3 rounded-xl text-xs flex items-center space-x-2 ${
-            type === 'error' ? 'bg-red-500/10 text-red-300 border border-red-500/30' :
+        el.className = `p-3 rounded-xl text-xs flex items-center space-x-2 ${type === 'error' ? 'bg-red-500/10 text-red-300 border border-red-500/30' :
             type === 'success' ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/30' :
-            type === 'warning' ? 'bg-amber-500/10 text-amber-300 border border-amber-500/30' :
-            'bg-slate-800 text-slate-300 border border-slate-700'
-        }`;
+                type === 'warning' ? 'bg-amber-500/10 text-amber-300 border border-amber-500/30' :
+                    'bg-slate-800 text-slate-300 border border-slate-700'
+            }`;
         el.innerHTML = `<span>${msg}</span>`;
         el.classList.remove('hidden');
     }
@@ -2765,11 +2915,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function showToast(message, type = 'info') {
         if (!toastContainer) return;
         const toast = document.createElement('div');
-        toast.className = `p-3.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center space-x-2 pointer-events-auto transition-all transform duration-300 translate-y-2 opacity-0 ${
-            type === 'success' ? 'bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 shadow-emerald-500/10' :
+        toast.className = `p-3.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center space-x-2 pointer-events-auto transition-all transform duration-300 translate-y-2 opacity-0 ${type === 'success' ? 'bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 shadow-emerald-500/10' :
             type === 'warning' ? 'bg-amber-950/90 text-amber-300 border border-amber-500/40 shadow-amber-500/10' :
-            'bg-slate-900/90 text-slate-200 border border-slate-700 shadow-brand-500/10'
-        }`;
+                'bg-slate-900/90 text-slate-200 border border-slate-700 shadow-brand-500/10'
+            }`;
         toast.innerHTML = `<span>${message}</span>`;
         toastContainer.appendChild(toast);
 
