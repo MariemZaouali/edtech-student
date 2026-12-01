@@ -94,6 +94,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const challengeFinalGradeDetails = document.getElementById('challengeFinalGradeDetails');
     const viewChallengeAnswersBtn = document.getElementById('viewChallengeAnswersBtn');
 
+    // Éléments Atelier TP3 Agent ReAct
+    const tp3LabPanel = document.getElementById('tp3LabPanel');
+    const tp3StatusLabel = document.getElementById('tp3StatusLabel');
+    const tp3ProgressPill = document.getElementById('tp3ProgressPill');
+    const tp3StepsCountDisplay = document.getElementById('tp3StepsCountDisplay');
+    const tp3ScoreDisplay = document.getElementById('tp3ScoreDisplay');
+    const openTp3ModalBtn = document.getElementById('openTp3ModalBtn');
+    const openTp3NewTabLink = document.getElementById('openTp3NewTabLink');
+    const tp3LabModal = document.getElementById('tp3LabModal');
+    const closeTp3ModalBtn = document.getElementById('closeTp3ModalBtn');
+    const tp3LabIframe = document.getElementById('tp3LabIframe');
+
     // Modal QCM Challenge Your Mate
     const peerQuizModal = document.getElementById('peerQuizModal');
     const closePeerQuizModalBtn = document.getElementById('closePeerQuizModalBtn');
@@ -254,15 +266,24 @@ document.addEventListener('DOMContentLoaded', () => {
             if (cnnLatexPanel) cnnLatexPanel.classList.add('hidden');
         }
 
-        // Gérer l'affichage spécifique pour Challenge Your Mate
+        // Gérer l'affichage spécifique pour Challenge Your Mate ou Atelier TP3
         if (assignment.isPeerChallenge) {
             if (challengeMatePanel) challengeMatePanel.classList.remove('hidden');
+            if (tp3LabPanel) tp3LabPanel.classList.add('hidden');
             if (submissionForm) submissionForm.classList.add('hidden');
             if (interactiveQuizContainer) interactiveQuizContainer.classList.add('hidden');
             if (bestGradeContainer) bestGradeContainer.classList.add('hidden');
             initChallengeMate();
+        } else if (assignment.isInteractiveLab) {
+            if (tp3LabPanel) tp3LabPanel.classList.remove('hidden');
+            if (challengeMatePanel) challengeMatePanel.classList.add('hidden');
+            if (submissionForm) submissionForm.classList.add('hidden');
+            if (interactiveQuizContainer) interactiveQuizContainer.classList.add('hidden');
+            if (bestGradeContainer) bestGradeContainer.classList.add('hidden');
+            initTp3LabPanel(assignment);
         } else {
             if (challengeMatePanel) challengeMatePanel.classList.add('hidden');
+            if (tp3LabPanel) tp3LabPanel.classList.add('hidden');
 
             // Basculer affichage QCM Interactif vs Dépôt classique
             if (assignment.isQuiz) {
@@ -2945,4 +2966,145 @@ document.addEventListener('DOMContentLoaded', () => {
         const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
         return text.replace(/[&<>"']/g, m => map[m]);
     }
+
+    // =========================================================================
+    // 12. ATELIER INTERACTIF TP3 — AGENT REACT GEMINI (BRIDGE SUPABASE)
+    // =========================================================================
+    let tp3ProgressRecord = null;
+    let tp3SettingsRecord = null;
+
+    async function initTp3LabPanel(assignment) {
+        if (!supabase || !currentUser) return;
+        const labUrl = assignment?.labUrl || './tp3-agent-builder/index.html';
+        if (openTp3NewTabLink) openTp3NewTabLink.href = labUrl;
+
+        try {
+            const { data: cfg } = await supabase
+                .from('tp3_activity_settings')
+                .select('*')
+                .limit(1)
+                .maybeSingle();
+            tp3SettingsRecord = cfg || { is_open: true };
+        } catch (_) {
+            tp3SettingsRecord = { is_open: true };
+        }
+
+        try {
+            const { data: prog } = await supabase
+                .from('tp3_activity_progress')
+                .select('*')
+                .eq('student_id', currentUser.id)
+                .maybeSingle();
+            tp3ProgressRecord = prog || null;
+        } catch (_) {
+            tp3ProgressRecord = null;
+        }
+
+        renderTp3LabStatus();
+    }
+
+    function isTp3Accessible() {
+        if (!tp3SettingsRecord) return { open: true, msg: 'Ouvert • Mode Simulation (0 clé API)' };
+        if (!tp3SettingsRecord.is_open) return { open: false, msg: 'Fermé par l\'enseignant' };
+        const nowMs = Date.now();
+        if (tp3SettingsRecord.opens_at && nowMs < new Date(tp3SettingsRecord.opens_at).getTime()) {
+            return { open: false, msg: `Ouvre le ${new Date(tp3SettingsRecord.opens_at).toLocaleString('fr-FR')}` };
+        }
+        if (tp3SettingsRecord.closes_at && nowMs > new Date(tp3SettingsRecord.closes_at).getTime()) {
+            return { open: false, msg: 'Période d\'accès expirée' };
+        }
+        return { open: true, msg: 'Ouvert • Mode Simulation (0 clé API)' };
+    }
+
+    function renderTp3LabStatus() {
+        const acc = isTp3Accessible();
+        if (tp3StatusLabel) {
+            tp3StatusLabel.textContent = acc.msg;
+            tp3StatusLabel.className = `text-xs font-medium ${acc.open ? 'text-sky-300' : 'text-rose-400'}`;
+        }
+        if (openTp3ModalBtn) openTp3ModalBtn.disabled = !acc.open;
+
+        const doneArr = Array.isArray(tp3ProgressRecord?.completed_steps) ? tp3ProgressRecord.completed_steps : [];
+        const doneCount = doneArr.length;
+        if (tp3ProgressPill) tp3ProgressPill.textContent = `${doneCount} / 13 étapes`;
+        if (tp3StepsCountDisplay) tp3StepsCountDisplay.textContent = `${doneCount} / 13`;
+
+        const shownScore = tp3ProgressRecord?.teacher_score ?? tp3ProgressRecord?.auto_score ?? null;
+        if (tp3ScoreDisplay) {
+            tp3ScoreDisplay.textContent = shownScore !== null && shownScore !== undefined
+                ? `${parseFloat(shownScore).toFixed(2)} / 20`
+                : '-- / 20';
+        }
+    }
+
+    function sendProgressToTp3Frame(targetWindow) {
+        if (!targetWindow || !tp3ProgressRecord) return;
+        try {
+            targetWindow.postMessage({
+                type: 'TP3_LOAD_PROGRESS',
+                payload: tp3ProgressRecord
+            }, window.location.origin);
+        } catch (_) {}
+    }
+
+    if (openTp3ModalBtn) {
+        openTp3ModalBtn.addEventListener('click', () => {
+            const acc = isTp3Accessible();
+            if (!acc.open) {
+                showToast(`Accès TP3 fermé : ${acc.msg}`, 'warning');
+                return;
+            }
+            const assignment = getCurrentAssignment();
+            const labUrl = assignment?.labUrl || './tp3-agent-builder/index.html';
+            if (tp3LabIframe && tp3LabModal) {
+                tp3LabIframe.src = labUrl;
+                tp3LabModal.classList.remove('hidden');
+                tp3LabModal.classList.add('flex');
+                tp3LabIframe.onload = () => sendProgressToTp3Frame(tp3LabIframe.contentWindow);
+            }
+        });
+    }
+
+    if (closeTp3ModalBtn) {
+        closeTp3ModalBtn.addEventListener('click', () => {
+            if (tp3LabModal) {
+                tp3LabModal.classList.add('hidden');
+                tp3LabModal.classList.remove('flex');
+            }
+            if (tp3LabIframe) tp3LabIframe.src = 'about:blank';
+        });
+    }
+
+    window.addEventListener('message', async (event) => {
+        if (event.origin !== window.location.origin) return;
+        const msg = event.data;
+        if (!msg || msg.type !== 'TP3_PROGRESS_UPDATE' || !msg.payload || !supabase || !currentUser) return;
+
+        try {
+            const p = msg.payload;
+            const { data, error } = await supabase.rpc('save_tp3_progress', {
+                p_current_step: p.currentStep || 1,
+                p_completed_steps: p.completedSteps || [],
+                p_hints_used: p.hintsUsed || {},
+                p_answers: p.answers || {},
+                p_final_code: p.finalCode || ''
+            });
+            if (error) throw error;
+            if (data && data.success) {
+                tp3ProgressRecord = {
+                    ...(tp3ProgressRecord || {}),
+                    current_step: p.currentStep || 1,
+                    completed_steps: p.completedSteps || [],
+                    hints_used: p.hintsUsed || {},
+                    answers: p.answers || {},
+                    final_code: p.finalCode || '',
+                    auto_score: data.auto_score,
+                    status: data.status
+                };
+                renderTp3LabStatus();
+            }
+        } catch (err) {
+            console.warn('Sync TP3:', err.message);
+        }
+    });
 });
