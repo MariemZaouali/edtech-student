@@ -291,6 +291,16 @@ window.SUPABASE_CONFIG = {
                     badgeColor: "sky",
                     icon: "cpu",
                     isInteractiveLab: true,
+                    labKey: "tp3",
+                    labShortLabel: "Atelier TP3 • Agent ReAct",
+                    labModalBadge: "TP3 Interactif",
+                    labModalTitle: "Prompt Engineering & Agent ReAct Gemini (Simulation)",
+                    totalSteps: 13,
+                    settingsTable: "tp3_activity_settings",
+                    progressTable: "tp3_activity_progress",
+                    rpcName: "save_tp3_progress",
+                    msgUpdateType: "TP3_PROGRESS_UPDATE",
+                    msgLoadType: "TP3_LOAD_PROGRESS",
                     labUrl: "./tp3-agent-builder/index.html",
                     shortDescription: "Construisez étape par étape l'agent ReAct LangGraph du TP3 (Simulation).",
                     fullDescription: "<div class='text-xs space-y-1.5'>" +
@@ -301,6 +311,68 @@ window.SUPABASE_CONFIG = {
                         "</div>",
                     templateFilename: "tp3_agent_qualite_air.py",
                     templateContent: "# L'atelier interactif assemble automatiquement votre script complet !"
+                },
+                {
+                    id: "genai-tp4-mcp-assistant",
+                    title: "TP4 : Assistant Rédaction MCP",
+                    course: "GenAI",
+                    maxAttempts: 1,
+                    acceptedTypes: [],
+                    typeLabel: "Atelier Interactif (12 étapes)",
+                    badgeColor: "emerald",
+                    icon: "plug",
+                    isInteractiveLab: true,
+                    labKey: "tp4",
+                    labShortLabel: "Atelier TP4 • MCP & LangGraph",
+                    labModalBadge: "TP4 Interactif",
+                    labModalTitle: "Assistant de Rédaction Transparent (MCP & LangGraph)",
+                    totalSteps: 12,
+                    settingsTable: "tp4_activity_settings",
+                    progressTable: "tp4_activity_progress",
+                    rpcName: "save_tp4_progress",
+                    msgUpdateType: "TP4_PROGRESS_UPDATE",
+                    msgLoadType: "TP4_LOAD_PROGRESS",
+                    labUrl: "./tp4-mcp-builder/index.html",
+                    shortDescription: "Exposez des outils Python déterministes via FastMCP et connectez-les à LangGraph (Simulation).",
+                    fullDescription: "<div class='text-xs space-y-1.5'>" +
+                        "<div><strong>TP4 : Appliquer MCP et LangGraph (90 min)</strong> <span class='px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold'>12 étapes interactives</span></div>" +
+                        "<div>1. Construisez le serveur <code>writing_server.py</code> (FastMCP) + les 5 outils déterministes (dont <code>find_repeated_words</code>).</div>" +
+                        "<div>2. Connectez <code>MultiServerMCPClient</code>, testez sur vos textes via <code>tools.js</code> réel et créez <code>blog_agent</code>.</div>" +
+                        "<div>3. Le LLM Gemini est simulé (0 clé API), les outils calculent les vraies mesures et la progression est enregistrée pour l'enseignant.</div>" +
+                        "</div>",
+                    templateFilename: "tp4_writing_assistant.py",
+                    templateContent: "# L'atelier interactif assemble writing_server.py et le notebook complet !"
+                },
+                {
+                    id: "genai-tp5-graphrag-agent",
+                    title: "TP5 : Graph-RAG Agentique",
+                    course: "GenAI",
+                    maxAttempts: 1,
+                    acceptedTypes: [],
+                    typeLabel: "Atelier Interactif (13 étapes)",
+                    badgeColor: "purple",
+                    icon: "network",
+                    isInteractiveLab: true,
+                    labKey: "tp5",
+                    labShortLabel: "Atelier TP5 • Graph-RAG & GCN",
+                    labModalBadge: "TP5 Interactif",
+                    labModalTitle: "Graph-RAG Agentique sur Réseaux Sociaux (Simulation)",
+                    totalSteps: 13,
+                    settingsTable: "tp5_activity_settings",
+                    progressTable: "tp5_activity_progress",
+                    rpcName: "save_tp5_progress",
+                    msgUpdateType: "TP5_PROGRESS_UPDATE",
+                    msgLoadType: "TP5_LOAD_PROGRESS",
+                    labUrl: "./tp5-graphrag-builder/index.html",
+                    shortDescription: "Construisez le pipeline Graph-RAG : sous-graphe, GCN pairwise, LangGraph & LLM (Simulation).",
+                    fullDescription: "<div class='text-xs space-y-1.5'>" +
+                        "<div><strong>TP5 : Graph-RAG agentique sur réseaux sociaux (60 min)</strong> <span class='px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-semibold'>13 étapes interactives</span></div>" +
+                        "<div>1. Mini-réseau pédagogique de 60 pages (~220 arêtes) reflétant le schéma MUSAE Facebook.</div>" +
+                        "<div>2. Calculs de graphe, features, InfluenceGCN pairwise et Spearman réels en JS ; LLM Gemini simulé (0 clé API).</div>" +
+                        "<div>3. Exercice 1 (<code>education</code>), Exercice 2 (<code>validate</code>) et Mode Débogage intégrés.</div>" +
+                        "</div>",
+                    templateFilename: "tp5_graphrag_agent.py",
+                    templateContent: "# L'atelier interactif assemble le pipeline complet Graph-RAG + GCN + LangGraph !"
                 }
             ]
         }

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP5 : Graph-RAG Agentique &amp; GCN (Réseaux Sociaux — Simulation)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Barre supérieure -->
+    <header class="topbar" role="banner">
+        <div class="topbar-left">
+            <div class="brand-badge" aria-hidden="true">🕸️</div>
+            <div>
+                <h1 class="app-title">TP5 : Graph-RAG Agentique (Réseaux Sociaux)</h1>
+                <p class="app-subtitle">Conforme à <code>TP5 Agentic applied to GraphRAG for social network usecase.ipynb</code> • 60 min</p>
+            </div>
+        </div>
+
+        <div class="topbar-center">
+            <span class="sim-badge" title="Mini-réseau pédagogique de 60 pages (le TP réel utilise MUSAE Facebook : 22 000+ pages). Calculs de graphe, features, GCN et entraînement pairwise réels en JS ; LLM Gemini simulé.">
+                🧪 Mini-réseau 60 pages (vs 22k MUSAE) • Graphe/GCN réels • LLM Simulé (0 clé API)
+            </span>
+        </div>
+
+        <div class="topbar-actions">
+            <div class="progress-pill" aria-live="polite">
+                <span id="headerProgressText">0 / 13 étapes</span>
+                <div class="progress-track" aria-hidden="true">
+                    <div id="headerProgressBar" class="progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+            <button type="button" id="syncPlatformBtn" class="btn btn-primary btn-sm hidden" title="Synchroniser votre progression et note indicative vers EdTech">
+                ☁️ Enregistrer
+            </button>
+            <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-sm" aria-label="Basculer entre thème clair et thème sombre" title="Thème clair / sombre">
+                🌓 Thème
+            </button>
+            <button type="button" id="resetProgressBtn" class="btn btn-danger-ghost btn-sm" title="Réinitialiser toute la progression locale">
+                🔄 Recommencer
+            </button>
+        </div>
+    </header>
+
+    <!-- Grille principale 3 zones -->
+    <main class="workspace-grid" role="main">
+        <!-- ZONE 1 (GAUCHE) : Feuille de route 13 étapes -->
+        <aside class="panel panel-stepper" aria-label="Feuille de route des 13 étapes">
+            <div class="panel-header">
+                <h2>🗺️ Feuille de route</h2>
+                <span id="stepperCount" class="badge-muted">1 / 13</span>
+            </div>
+            <div class="global-progress-box">
+                <div class="global-progress-meta">
+                    <span>Progression globale</span>
+                    <strong id="globalProgressPct">0%</strong>
+                </div>
+                <div class="progress-track lg">
+                    <div id="globalProgressBar" class="progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+            <nav id="stepperList" class="stepper-list" aria-label="Liste des étapes du TP5"></nav>
+        </aside>
+
+        <!-- ZONE 2 (CENTRE) : Espace de travail -->
+        <section class="panel panel-work" aria-label="Espace de travail de l'étape active">
+            <div class="work-top-meta">
+                <div class="meta-pills">
+                    <span id="stepTpPartBadge" class="tp-part-badge">Correspond à : Introduction</span>
+                    <span id="stepExerciseBadge" class="exercise-badge hidden">Exercice</span>
+                </div>
+                <span id="stepNumberBadge" class="step-num-badge">Étape 1 / 13</span>
+            </div>
+
+            <h2 id="stepTitle" class="step-title">Chargement...</h2>
+            <p id="stepObjective" class="step-objective"></p>
+
+            <!-- Encadré conceptuel / note simulation & échelle toy -->
+            <div id="stepConceptBox" class="concept-box"></div>
+
+            <!-- Conteneur dynamique des sous-exercices -->
+            <div id="tasksContainer" class="tasks-container"></div>
+
+            <!-- Barre d'actions : Indices + Navigation -->
+            <div class="work-actions">
+                <div class="work-actions-left">
+                    <button type="button" id="hintBtn" class="btn btn-amber">
+                        💡 Indice (<span id="hintCountLabel">0</span>/3)
+                    </button>
+                </div>
+                <div class="work-actions-right">
+                    <button type="button" id="prevStepBtn" class="btn btn-ghost">← Précédent</button>
+                    <button type="button" id="nextStepBtn" class="btn btn-primary" disabled>Suivant →</button>
+                </div>
+            </div>
+
+            <!-- Zone d'affichage des indices progressifs -->
+            <div id="hintsDrawer" class="hints-drawer hidden" aria-live="polite"></div>
+
+            <!-- Encadré "Ce qu'il faut retenir" (2 phrases) -->
+            <div id="takeawayBox" class="takeaway-box hidden">
+                <h3>📌 Ce qu'il faut retenir</h3>
+                <ul id="takeawayList"></ul>
+            </div>
+
+            <!-- Écran de récapitulatif final (étape 13 validée) -->
+            <div id="finalSummaryPanel" class="final-summary hidden"></div>
+        </section>
+
+        <!-- ZONE 3 (DROITE) : Le pipeline en construction -->
+        <aside class="panel panel-builder" aria-label="Le pipeline Graph-RAG en construction">
+            <div class="panel-header">
+                <h2>🚀 Le pipeline en construction</h2>
+            </div>
+
+            <!-- HAUT : Schéma SVG du pipeline LangGraph -->
+            <div class="svg-stage">
+                <div id="pipelineSvgContainer" class="svg-container"></div>
+                <p id="svgCaption" class="svg-caption">
+                    Chaque brique (PLAN → RETRIEVE → SCORE → SYNTHESIZE) s'allume à la validation de son étape.
+                </p>
+            </div>
+
+            <!-- MILIEU : Vue SVG du graphe toy (60 pages) / sous-graphe / plot_top3 -->
+            <div class="graph-stage">
+                <div class="graph-stage-header">
+                    <span id="toyGraphModeLabel" class="badge-muted">Mini-réseau toy (60 pages, ~220 arêtes)</span>
+                    <div class="svg-mode-tabs">
+                        <button type="button" id="viewFullGraphBtn" class="tab-btn active">Réseau toy</button>
+                        <button type="button" id="viewTop3GraphBtn" class="tab-btn">Voisinages Top 3</button>
+                    </div>
+                </div>
+                <div id="toyGraphSvgContainer" class="toy-graph-svg-wrap"></div>
+                <div id="toyNodeInspector" class="toy-node-inspector">
+                    Cliquez sur un nœud du graphe pour inspecter ses thèmes et métriques calculées.
+                </div>
+            </div>
+
+            <!-- BAS : Code Python cumulé -->
+            <div class="code-builder-header">
+                <h3>🐍 Code Python cumulé</h3>
+                <button type="button" id="copyCumulativeBtn" class="btn btn-ghost btn-xs">📋 Copier le code</button>
+            </div>
+            <pre class="cumulative-code-wrap"><code id="cumulativeCodeBlock"></code></pre>
+        </aside>
+    </main>
+
+    <!-- Toast de notification -->
+    <div id="toastArea" class="toast-area" aria-live="polite"></div>
+
+    <script src="toy-data.js"></script>
+    <script src="graph.js"></script>
+    <script src="steps.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

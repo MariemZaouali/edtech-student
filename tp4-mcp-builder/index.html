@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP4 : Assistant de Rédaction MCP &amp; LangGraph (Simulation)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Barre supérieure -->
+    <header class="topbar" role="banner">
+        <div class="topbar-left">
+            <div class="brand-badge" aria-hidden="true">🔌</div>
+            <div>
+                <h1 class="app-title">TP4 : Assistant de Rédaction MCP &amp; LangGraph</h1>
+                <p class="app-subtitle">Parcours pas-à-pas conforme à <code>TP4_mcp_langgraph_usecase.ipynb</code> • 90 min</p>
+            </div>
+        </div>
+
+        <div class="topbar-center">
+            <span class="sim-badge" title="Le LLM Gemini est simulé localement (0 clé API, 0 appel réseau), tandis que les outils MCP sont calculés réellement par tools.js.">
+                🧪 LLM Simulé • Outils déterministes réels (0 clé API)
+            </span>
+        </div>
+
+        <div class="topbar-actions">
+            <div class="progress-pill" aria-live="polite">
+                <span id="headerProgressText">0 / 12 étapes</span>
+                <div class="progress-track" aria-hidden="true">
+                    <div id="headerProgressBar" class="progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+            <button type="button" id="syncPlatformBtn" class="btn btn-primary btn-sm hidden" title="Synchroniser votre progression et note indicative vers EdTech">
+                ☁️ Enregistrer
+            </button>
+            <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-sm" aria-label="Basculer entre thème clair et thème sombre" title="Thème clair / sombre">
+                🌓 Thème
+            </button>
+            <button type="button" id="resetProgressBtn" class="btn btn-danger-ghost btn-sm" title="Réinitialiser toute la progression locale">
+                🔄 Recommencer
+            </button>
+        </div>
+    </header>
+
+    <!-- Grille principale 3 zones -->
+    <main class="workspace-grid" role="main">
+        <!-- ZONE 1 (GAUCHE) : Feuille de route -->
+        <aside class="panel panel-stepper" aria-label="Feuille de route des 12 étapes">
+            <div class="panel-header">
+                <h2>🗺️ Feuille de route</h2>
+                <span id="stepperCount" class="badge-muted">1 / 12</span>
+            </div>
+            <div class="global-progress-box">
+                <div class="global-progress-meta">
+                    <span>Progression globale</span>
+                    <strong id="globalProgressPct">0%</strong>
+                </div>
+                <div class="progress-track lg">
+                    <div id="globalProgressBar" class="progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+            <nav id="stepperList" class="stepper-list" aria-label="Liste des étapes du TP4"></nav>
+        </aside>
+
+        <!-- ZONE 2 (CENTRE) : Espace de travail -->
+        <section class="panel panel-work" aria-label="Espace de travail de l'étape active">
+            <div class="work-top-meta">
+                <div class="meta-pills">
+                    <span id="stepTpPartBadge" class="tp-part-badge">Correspond à la section 1 du TP</span>
+                    <span id="stepExerciseBadge" class="exercise-badge hidden">Exercice</span>
+                </div>
+                <span id="stepNumberBadge" class="step-num-badge">Étape 1 / 12</span>
+            </div>
+
+            <h2 id="stepTitle" class="step-title">Chargement...</h2>
+            <p id="stepObjective" class="step-objective"></p>
+
+            <!-- Encadré conceptuel / sécurité / note simulation -->
+            <div id="stepConceptBox" class="concept-box"></div>
+
+            <!-- Conteneur dynamique des sous-exercices -->
+            <div id="tasksContainer" class="tasks-container"></div>
+
+            <!-- Barre d'actions : Indices + Navigation -->
+            <div class="work-actions">
+                <div class="work-actions-left">
+                    <button type="button" id="hintBtn" class="btn btn-amber">
+                        💡 Indice (<span id="hintCountLabel">0</span>/3)
+                    </button>
+                </div>
+                <div class="work-actions-right">
+                    <button type="button" id="prevStepBtn" class="btn btn-ghost">← Précédent</button>
+                    <button type="button" id="nextStepBtn" class="btn btn-primary" disabled>Suivant →</button>
+                </div>
+            </div>
+
+            <!-- Zone d'affichage des indices progressifs -->
+            <div id="hintsDrawer" class="hints-drawer hidden" aria-live="polite"></div>
+
+            <!-- Encadré "Ce qu'il faut retenir" (2 phrases) -->
+            <div id="takeawayBox" class="takeaway-box hidden">
+                <h3>📌 Ce qu'il faut retenir</h3>
+                <ul id="takeawayList"></ul>
+            </div>
+
+            <!-- Écran de récapitulatif final (étape 12 validée) -->
+            <div id="finalSummaryPanel" class="final-summary hidden"></div>
+        </section>
+
+        <!-- ZONE 3 (DROITE) : L'assistant en construction -->
+        <aside class="panel panel-builder" aria-label="L'assistant en construction">
+            <div class="panel-header">
+                <h2>🧩 L'assistant en construction</h2>
+            </div>
+
+            <!-- Schéma SVG des 3 composants MCP + Tuiles outils -->
+            <div class="svg-stage">
+                <div id="mcpSvgContainer" class="svg-container"></div>
+                <div id="toolTilesGrid" class="tools-tiles-grid" aria-label="Outils MCP découverts"></div>
+                <p id="svgCaption" class="svg-caption">
+                    Chaque composant et tuile d'outil s'allume à la validation de son étape.
+                </p>
+            </div>
+
+            <!-- Code cumulé : 2 onglets writing_server.py et Notebook -->
+            <div class="code-builder-header">
+                <div class="svg-mode-tabs" role="tablist" aria-label="Fichier de code cumulé">
+                    <button type="button" id="tabServerCodeBtn" class="tab-btn active" role="tab" aria-selected="true">🐍 writing_server.py</button>
+                    <button type="button" id="tabNotebookCodeBtn" class="tab-btn" role="tab" aria-selected="false">📓 Notebook</button>
+                </div>
+                <button type="button" id="copyCumulativeBtn" class="btn btn-ghost btn-xs">📋 Copier le code</button>
+            </div>
+            <pre class="cumulative-code-wrap"><code id="cumulativeCodeBlock"></code></pre>
+        </aside>
+    </main>
+
+    <!-- Toast de notification -->
+    <div id="toastArea" class="toast-area" aria-live="polite"></div>
+
+    <script src="tools.js"></script>
+    <script src="steps.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

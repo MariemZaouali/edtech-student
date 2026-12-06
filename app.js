@@ -1241,6 +1241,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Helper sécurisé pour ouvrir/télécharger un fichier via URL signée (si bucket privé)
     window.openSecureFile = async function (bucket, filePath, fallbackUrl, event) {
         if (event && event.preventDefault) event.preventDefault();
+        if (filePath && (filePath.startsWith('challenge/') || filePath.startsWith('tp3/') || filePath.startsWith('tp4/') || filePath.startsWith('tp5/'))) {
+            if (filePath.startsWith('challenge/') && (challengeLatestSubmission || challengeBestSubmission)) {
+                openPeerQuizReview(challengeLatestSubmission || challengeBestSubmission);
+            } else {
+                showToast('Ce devoir est enregistré directement en base de données (pas de fichier téléchargeable).', 'info');
+            }
+            return;
+        }
         try {
             if (supabase && filePath) {
                 const { data, error } = await supabase.storage.from(bucket).createSignedUrl(filePath, 300);
@@ -2968,68 +2976,140 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================================
-    // 12. ATELIER INTERACTIF TP3 — AGENT REACT GEMINI (BRIDGE SUPABASE)
+    // 12. ATELIERS INTERACTIFS TP3 & TP4 (BRIDGE SUPABASE UNIFIÉ)
     // =========================================================================
-    let tp3ProgressRecord = null;
-    let tp3SettingsRecord = null;
+    const tpLabPanelTitle = document.getElementById('tpLabPanelTitle');
+    const tpLabLaunchText = document.getElementById('tpLabLaunchText');
+    const tpLabModalBadge = document.getElementById('tpLabModalBadge');
+    const tpLabModalTitle = document.getElementById('tpLabModalTitle');
+
+    let activeLabCfg = null;
+    const labProgressByKey = {};
+    const labSettingsByKey = {};
+
+    function getLabConfig(assignment) {
+        const key = assignment?.labKey || (
+            (assignment?.id || '').includes('tp5') ? 'tp5'
+                : (assignment?.id || '').includes('tp4') ? 'tp4' : 'tp3'
+        );
+        const presets = {
+            tp3: {
+                labKey: 'tp3',
+                labUrl: './tp3-agent-builder/index.html',
+                totalSteps: 13,
+                shortLabel: 'Atelier TP3 • Agent ReAct',
+                modalBadge: 'TP3 Interactif',
+                modalTitle: 'Prompt Engineering & Agent ReAct Gemini (Simulation)',
+                settingsTable: 'tp3_activity_settings',
+                progressTable: 'tp3_activity_progress',
+                rpcName: 'save_tp3_progress',
+                msgUpdateType: 'TP3_PROGRESS_UPDATE',
+                msgLoadType: 'TP3_LOAD_PROGRESS'
+            },
+            tp4: {
+                labKey: 'tp4',
+                labUrl: './tp4-mcp-builder/index.html',
+                totalSteps: 12,
+                shortLabel: 'Atelier TP4 • MCP & LangGraph',
+                modalBadge: 'TP4 Interactif',
+                modalTitle: 'Assistant de Rédaction Transparent (MCP & LangGraph)',
+                settingsTable: 'tp4_activity_settings',
+                progressTable: 'tp4_activity_progress',
+                rpcName: 'save_tp4_progress',
+                msgUpdateType: 'TP4_PROGRESS_UPDATE',
+                msgLoadType: 'TP4_LOAD_PROGRESS'
+            },
+            tp5: {
+                labKey: 'tp5',
+                labUrl: './tp5-graphrag-builder/index.html',
+                totalSteps: 13,
+                shortLabel: 'Atelier TP5 • Graph-RAG & GCN',
+                modalBadge: 'TP5 Interactif',
+                modalTitle: 'Graph-RAG Agentique sur Réseaux Sociaux (Simulation)',
+                settingsTable: 'tp5_activity_settings',
+                progressTable: 'tp5_activity_progress',
+                rpcName: 'save_tp5_progress',
+                msgUpdateType: 'TP5_PROGRESS_UPDATE',
+                msgLoadType: 'TP5_LOAD_PROGRESS'
+            }
+        };
+        const base = presets[key] || presets.tp3;
+        return {
+            ...base,
+            labUrl: assignment?.labUrl || base.labUrl,
+            totalSteps: assignment?.totalSteps || base.totalSteps,
+            shortLabel: assignment?.labShortLabel || base.shortLabel,
+            modalBadge: assignment?.labModalBadge || base.modalBadge,
+            modalTitle: assignment?.labModalTitle || base.modalTitle
+        };
+    }
 
     async function initTp3LabPanel(assignment) {
         if (!supabase || !currentUser) return;
-        const labUrl = assignment?.labUrl || './tp3-agent-builder/index.html';
-        if (openTp3NewTabLink) openTp3NewTabLink.href = labUrl;
+        const cfg = getLabConfig(assignment);
+        activeLabCfg = cfg;
+
+        if (tpLabPanelTitle) tpLabPanelTitle.textContent = cfg.shortLabel;
+        if (tpLabLaunchText) tpLabLaunchText.textContent = `Lancer l'atelier ${cfg.labKey.toUpperCase()} (Plein écran)`;
+        if (tpLabModalBadge) tpLabModalBadge.textContent = cfg.modalBadge;
+        if (tpLabModalTitle) tpLabModalTitle.textContent = cfg.modalTitle;
+        if (openTp3NewTabLink) openTp3NewTabLink.href = cfg.labUrl;
 
         try {
-            const { data: cfg } = await supabase
-                .from('tp3_activity_settings')
+            const { data: sData } = await supabase
+                .from(cfg.settingsTable)
                 .select('*')
                 .limit(1)
                 .maybeSingle();
-            tp3SettingsRecord = cfg || { is_open: true };
+            labSettingsByKey[cfg.labKey] = sData || { is_open: true };
         } catch (_) {
-            tp3SettingsRecord = { is_open: true };
+            labSettingsByKey[cfg.labKey] = { is_open: true };
         }
 
         try {
             const { data: prog } = await supabase
-                .from('tp3_activity_progress')
+                .from(cfg.progressTable)
                 .select('*')
                 .eq('student_id', currentUser.id)
                 .maybeSingle();
-            tp3ProgressRecord = prog || null;
+            labProgressByKey[cfg.labKey] = prog || null;
         } catch (_) {
-            tp3ProgressRecord = null;
+            labProgressByKey[cfg.labKey] = null;
         }
 
-        renderTp3LabStatus();
+        renderTp3LabStatus(cfg);
     }
 
-    function isTp3Accessible() {
-        if (!tp3SettingsRecord) return { open: true, msg: 'Ouvert • Mode Simulation (0 clé API)' };
-        if (!tp3SettingsRecord.is_open) return { open: false, msg: 'Fermé par l\'enseignant' };
+    function isTp3Accessible(cfg = activeLabCfg) {
+        const sRec = cfg ? labSettingsByKey[cfg.labKey] : null;
+        if (!sRec) return { open: true, msg: 'Ouvert • Mode Simulation (0 clé API)' };
+        if (!sRec.is_open) return { open: false, msg: 'Fermé par l\'enseignant' };
         const nowMs = Date.now();
-        if (tp3SettingsRecord.opens_at && nowMs < new Date(tp3SettingsRecord.opens_at).getTime()) {
-            return { open: false, msg: `Ouvre le ${new Date(tp3SettingsRecord.opens_at).toLocaleString('fr-FR')}` };
+        if (sRec.opens_at && nowMs < new Date(sRec.opens_at).getTime()) {
+            return { open: false, msg: `Ouvre le ${new Date(sRec.opens_at).toLocaleString('fr-FR')}` };
         }
-        if (tp3SettingsRecord.closes_at && nowMs > new Date(tp3SettingsRecord.closes_at).getTime()) {
+        if (sRec.closes_at && nowMs > new Date(sRec.closes_at).getTime()) {
             return { open: false, msg: 'Période d\'accès expirée' };
         }
         return { open: true, msg: 'Ouvert • Mode Simulation (0 clé API)' };
     }
 
-    function renderTp3LabStatus() {
-        const acc = isTp3Accessible();
+    function renderTp3LabStatus(cfg = activeLabCfg) {
+        if (!cfg) cfg = getLabConfig(getCurrentAssignment());
+        const acc = isTp3Accessible(cfg);
         if (tp3StatusLabel) {
             tp3StatusLabel.textContent = acc.msg;
             tp3StatusLabel.className = `text-xs font-medium ${acc.open ? 'text-sky-300' : 'text-rose-400'}`;
         }
         if (openTp3ModalBtn) openTp3ModalBtn.disabled = !acc.open;
 
-        const doneArr = Array.isArray(tp3ProgressRecord?.completed_steps) ? tp3ProgressRecord.completed_steps : [];
+        const prog = labProgressByKey[cfg.labKey];
+        const doneArr = Array.isArray(prog?.completed_steps) ? prog.completed_steps : [];
         const doneCount = doneArr.length;
-        if (tp3ProgressPill) tp3ProgressPill.textContent = `${doneCount} / 13 étapes`;
-        if (tp3StepsCountDisplay) tp3StepsCountDisplay.textContent = `${doneCount} / 13`;
+        if (tp3ProgressPill) tp3ProgressPill.textContent = `${doneCount} / ${cfg.totalSteps} étapes`;
+        if (tp3StepsCountDisplay) tp3StepsCountDisplay.textContent = `${doneCount} / ${cfg.totalSteps}`;
 
-        const shownScore = tp3ProgressRecord?.teacher_score ?? tp3ProgressRecord?.auto_score ?? null;
+        const shownScore = prog?.teacher_score ?? prog?.auto_score ?? null;
         if (tp3ScoreDisplay) {
             tp3ScoreDisplay.textContent = shownScore !== null && shownScore !== undefined
                 ? `${parseFloat(shownScore).toFixed(2)} / 20`
@@ -3037,30 +3117,34 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function sendProgressToTp3Frame(targetWindow) {
-        if (!targetWindow || !tp3ProgressRecord) return;
+    function sendProgressToTp3Frame(targetWindow, cfg = activeLabCfg) {
+        if (!targetWindow || !cfg) return;
+        const prog = labProgressByKey[cfg.labKey];
+        if (!prog) return;
         try {
             targetWindow.postMessage({
-                type: 'TP3_LOAD_PROGRESS',
-                payload: tp3ProgressRecord
+                type: cfg.msgLoadType,
+                payload: prog
             }, window.location.origin);
-        } catch (_) {}
+        } catch (_) { }
     }
 
     if (openTp3ModalBtn) {
         openTp3ModalBtn.addEventListener('click', () => {
-            const acc = isTp3Accessible();
+            const cfg = getLabConfig(getCurrentAssignment());
+            activeLabCfg = cfg;
+            const acc = isTp3Accessible(cfg);
             if (!acc.open) {
-                showToast(`Accès TP3 fermé : ${acc.msg}`, 'warning');
+                showToast(`Accès ${cfg.labKey.toUpperCase()} fermé : ${acc.msg}`, 'warning');
                 return;
             }
-            const assignment = getCurrentAssignment();
-            const labUrl = assignment?.labUrl || './tp3-agent-builder/index.html';
+            if (tpLabModalBadge) tpLabModalBadge.textContent = cfg.modalBadge;
+            if (tpLabModalTitle) tpLabModalTitle.textContent = cfg.modalTitle;
             if (tp3LabIframe && tp3LabModal) {
-                tp3LabIframe.src = labUrl;
+                tp3LabIframe.src = cfg.labUrl;
                 tp3LabModal.classList.remove('hidden');
                 tp3LabModal.classList.add('flex');
-                tp3LabIframe.onload = () => sendProgressToTp3Frame(tp3LabIframe.contentWindow);
+                tp3LabIframe.onload = () => sendProgressToTp3Frame(tp3LabIframe.contentWindow, cfg);
             }
         });
     }
@@ -3078,11 +3162,18 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('message', async (event) => {
         if (event.origin !== window.location.origin) return;
         const msg = event.data;
-        if (!msg || msg.type !== 'TP3_PROGRESS_UPDATE' || !msg.payload || !supabase || !currentUser) return;
+        const msgMap = {
+            TP3_PROGRESS_UPDATE: { labKey: 'tp3', rpcName: 'save_tp3_progress' },
+            TP4_PROGRESS_UPDATE: { labKey: 'tp4', rpcName: 'save_tp4_progress' },
+            TP5_PROGRESS_UPDATE: { labKey: 'tp5', rpcName: 'save_tp5_progress' }
+        };
+        if (!msg || !msg.payload || !supabase || !currentUser || !msgMap[msg.type]) return;
+
+        const { labKey, rpcName } = msgMap[msg.type];
 
         try {
             const p = msg.payload;
-            const { data, error } = await supabase.rpc('save_tp3_progress', {
+            const { data, error } = await supabase.rpc(rpcName, {
                 p_current_step: p.currentStep || 1,
                 p_completed_steps: p.completedSteps || [],
                 p_hints_used: p.hintsUsed || {},
@@ -3091,8 +3182,8 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             if (error) throw error;
             if (data && data.success) {
-                tp3ProgressRecord = {
-                    ...(tp3ProgressRecord || {}),
+                labProgressByKey[labKey] = {
+                    ...(labProgressByKey[labKey] || {}),
                     current_step: p.currentStep || 1,
                     completed_steps: p.completedSteps || [],
                     hints_used: p.hintsUsed || {},
@@ -3101,10 +3192,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     auto_score: data.auto_score,
                     status: data.status
                 };
-                renderTp3LabStatus();
+                if (!activeLabCfg || activeLabCfg.labKey === labKey) {
+                    renderTp3LabStatus(activeLabCfg);
+                }
             }
         } catch (err) {
-            console.warn('Sync TP3:', err.message);
+            console.warn(`Sync ${labKey.toUpperCase()}:`, err.message);
         }
     });
 });
